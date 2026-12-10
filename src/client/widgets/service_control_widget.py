@@ -98,21 +98,15 @@ class ServiceControlWidget(QWidget):
             self.start_button.setEnabled(True)
             self.stop_button.setEnabled(False)
 
-        if not GLOBALS.is_root:
-            self.read_only_checkbox.setEnabled(False)
-            self.start_button.setEnabled(False)
-            self.stop_button.setEnabled(False)
-            self.message.setVisible(True)
-            self.message.setText(CANNOT_CONTROL_MSG)
-        else:
-            self.message.setVisible(False)
-
     def call_with_log(self, args):
         self.log.clear()
 
         # We need to attach the worker thread to the class instance
         # because it would get destroyed otherwise
-        self.worker = SubprocessWorker(args)
+        if GLOBALS.is_root:
+            self.worker = SubprocessWorker(args)
+        else:
+            self.worker = RootWorkerCommand(args)
         self.worker.output_line.connect(self.handle_output)
         self.worker.error_line.connect(self.handle_output)
         self.worker.start()

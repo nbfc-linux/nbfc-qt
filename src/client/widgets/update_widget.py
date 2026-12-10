@@ -45,12 +45,7 @@ class UpdateWidget(QWidget):
         # Init code
         # =====================================================================
 
-        if GLOBALS.is_root:
-            self.error_label.setVisible(False)
-        else:
-            self.update_button.setEnabled(False)
-            self.error_label.setText("You cannot update the configurations because you are not root")
-            self.error_label.setVisible(True)
+        self.error_label.setVisible(False)
 
     # =========================================================================
     # Widget start / stop
@@ -72,7 +67,10 @@ class UpdateWidget(QWidget):
 
         # We need to attach the worker thread to the class instance
         # because it would get destroyed otherwise
-        self.worker = SubprocessWorker(['nbfc', 'update'])
+        if GLOBALS.is_root:
+            self.worker = SubprocessWorker(['nbfc', 'update'])
+        else:
+            self.worker = RootWorkerCommand(['nbfc', 'update'])
         self.worker.output_line.connect(self.handle_output)
         self.worker.error_line.connect(self.handle_output)
         self.worker.finished.connect(self.command_finished)

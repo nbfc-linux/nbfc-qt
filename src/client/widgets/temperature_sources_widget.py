@@ -90,10 +90,7 @@ class TemperatureSourcesWidget(QStackedWidget):
         GLOBALS.nbfc_client.set_service_config(config)
 
     def setup_ui(self, fix_errors=False):
-        if not GLOBALS.is_root:
-            self.apply_buttons_widget.disable(CANNOT_CONFIGURE_MSG)
-        else:
-            self.apply_buttons_widget.enable()
+        self.apply_buttons_widget.enable()
 
         # =====================================================================
         # Get model configuration

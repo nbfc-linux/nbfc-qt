@@ -148,9 +148,7 @@ class BasicConfigCoreWidget(QWidget):
     # =========================================================================
 
     def update_apply_buttons(self):
-        if not GLOBALS.is_root:
-            self.apply_buttons_widget.disable(CANNOT_CONFIGURE_MSG)
-        elif not self.selected_config_input.text():
+        if not self.selected_config_input.text():
             self.apply_buttons_widget.disable("No model configuration selected")
         else:
             self.apply_buttons_widget.enable()

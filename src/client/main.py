@@ -29,7 +29,11 @@ argp = argparse.ArgumentParser(
     epilog=QT_HELP_TEXT,
     formatter_class=argparse.RawDescriptionHelpFormatter)
 
-argp.add_argument('--version', action='version', version='%(prog)s 0.5.1')
+argp.add_argument('--version', action='version', version='%(prog)s 0.6.0')
+
+# Hidden: internal mode used by the root worker (see root_worker.py)
+argp.add_argument('--root-worker', action='store_true', help=argparse.SUPPRESS)
+argp.add_argument('--worker-socket', help=argparse.SUPPRESS)
 
 grp = argp.add_argument_group(title='Widgets')
 
@@ -174,6 +178,7 @@ def show_error_message(parent, title, message):
     QMessageBox.critical(parent, title, message, QMessageBox.Ok)
 
 #include client/subprocess_worker.py
+#include client/root_worker.py
 #include client/widgets/apply_button_widget.py
 #include client/widgets/service_control_widget.py
 #include client/widgets/fan_widget.py
@@ -188,6 +193,10 @@ def show_error_message(parent, title, message):
 
 # Make CTLR+C work
 signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+if opts.root_worker:
+    root_worker_main(opts.worker_socket)
+    sys.exit(0)
 
 app = QApplication([sys.argv[0]] + qt_args)
 

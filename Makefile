@@ -13,6 +13,7 @@ nbfc-qt.py: \
 	src/common/version.py \
 	src/client/common.py \
 	src/client/subprocess_worker.py \
+	src/client/root_worker.py \
 	src/client/widgets/apply_button_widget.py \
 	src/client/widgets/service_control_widget.py \
 	src/client/widgets/basic_config_widget.py \

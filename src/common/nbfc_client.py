@@ -13,6 +13,11 @@ Sensor = namedtuple("Sensor", ["name", "description"])
 class NbfcClientError(Exception):
     pass
 
+# NBFC client sub-commands that require root privileges. When the application
+# itself runs unprivileged, these are brokered by the root worker
+# (see client/root_worker.py).
+ROOT_NBFC_SUBCOMMANDS = frozenset({"start", "stop", "restart", "update", "rate-config"})
+
 
 class NbfcClient:
     """
@@ -57,7 +62,21 @@ class NbfcClient:
                   The exception's text is the output written to STDERR.
 
                 - If the command times out.
+
+                - If a root-required command could not be executed by the
+                  root worker (see client/root_worker.py).
         """
+
+        # Root-required commands are brokered by the root worker when the
+        # application itself runs unprivileged.
+        root_worker = globals().get("get_root_worker")
+        if root_worker is not None and os.geteuid() != 0 and args and args[0] in ROOT_NBFC_SUBCOMMANDS:
+            exit_code, stdout, stderr = root_worker().run_nbfc(args)
+
+            if exit_code != 0:
+                raise NbfcClientError(stderr.rstrip())
+
+            return stdout.rstrip()
 
         command = ["nbfc"] + args
 
@@ -417,6 +436,15 @@ class NbfcClient:
                 return json.load(fh)
         except FileNotFoundError:
             return {}
+        except PermissionError:
+            # The configuration file may not be readable by an unprivileged
+            # process; let the root worker read it instead.
+            root_worker = globals().get("get_root_worker")
+            if root_worker is not None and os.geteuid() != 0:
+                content = root_worker().read_config()
+                return json.loads(content) if content else {}
+
+            raise
 
     def set_service_config(self, config):
         """
@@ -427,6 +455,10 @@ class NbfcClient:
                 The configuration data to write.
 
         Raises:
+            NbfcClientError:
+                If a root-required write could not be executed by the root
+                worker (see client/root_worker.py).
+
             PermissionError:
                 If the program does not have permission to write to the config file.
 
@@ -437,8 +469,15 @@ class NbfcClient:
                 If `config` could not be serialized to JSON.
         """
 
-        with open(self.config_file, "w", encoding="UTF-8") as fh:
-            json.dump(config, fh, indent=1)
+        data = json.dumps(config, indent=1)
+
+        root_worker = globals().get("get_root_worker")
+
+        if os.geteuid() == 0 or root_worker is None:
+            with open(self.config_file, "w", encoding="UTF-8") as fh:
+                fh.write(data)
+        else:
+            root_worker().write_config(data)
 
     def get_model_configuration_file(self):
         """
