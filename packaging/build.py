@@ -164,10 +164,12 @@ OPENSUSE_IMAGE    = "registry.opensuse.org/opensuse/tumbleweed:latest"
 ARCHLINUX_IMAGE   = "docker.io/library/archlinux:latest"
 
 builds = [
-    ProjectBuild("debian",     "debian.sh",     DEBIAN_LATEST,   "nbfc-qt", "*.deb"),
-    ProjectBuild("fedora",     "fedora.sh",     FEDORA_LATEST,   "nbfc-qt", "*.rpm"),
-    ProjectBuild("opensuse",   "opensuse.sh",   OPENSUSE_IMAGE,  "nbfc-qt", "*.rpm"),
-    ProjectBuild("arch-linux", "arch-linux.sh", ARCHLINUX_IMAGE, "nbfc-qt", "*.pkg.tar.zst")
+    ProjectBuild("debian",     "debian.sh",     DEBIAN_LATEST,     "nbfc-qt", "*.deb"),
+    ProjectBuild("ubuntu",     "debian.sh",     UBUNTU_LATEST,     "nbfc-qt", "*.deb"),
+    ProjectBuild("mint",       "debian.sh",     LINUX_MINT_LATEST, "nbfc-qt", "*.deb"),
+    ProjectBuild("fedora",     "fedora.sh",     FEDORA_LATEST,     "nbfc-qt", "*.rpm"),
+    ProjectBuild("opensuse",   "opensuse.sh",   OPENSUSE_IMAGE,    "nbfc-qt", "*.rpm"),
+    ProjectBuild("arch-linux", "arch-linux.sh", ARCHLINUX_IMAGE,   "nbfc-qt", "*.pkg.tar.zst")
 ]
 
 selected_builds = builds

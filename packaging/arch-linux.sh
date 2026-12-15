@@ -32,3 +32,4 @@ mkdir -p "$SCRIPT_DIR/nbfc-qt"
 
 cp "$PACKAGE" "$SCRIPT_DIR/nbfc-qt"
 
+pacman -U --noconfirm "$PACKAGE"

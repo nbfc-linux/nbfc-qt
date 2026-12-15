@@ -48,3 +48,5 @@ fpm -s dir -t rpm \
   --prefix / \
   -C "$DEST_DIR" \
   usr
+
+dnf install -y ./nbfc-qt-*.rpm

@@ -49,3 +49,5 @@ $FPM -s dir -t rpm \
   --prefix / \
   -C "$DEST_DIR" \
   usr
+
+zypper -n install --allow-unsigned-rpm ./nbfc-qt-*.rpm

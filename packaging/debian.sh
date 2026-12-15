@@ -6,8 +6,8 @@ set -e
 
 cd "$(dirname "$0")"
 
-cat /etc/debian_version || {
-  echo "Not on debian";
+command -v apt-get >/dev/null || {
+  echo "Not on a Debian family distro";
   exit 1
 }
 
@@ -20,7 +20,7 @@ apt install -y \
   ruby \
   binutils
 
-export PATH="$HOME/.local/share/gem/ruby/3.3.0/bin/:$PATH"
+export PATH="$(ruby -r rubygems -e 'print Gem.user_dir')/bin:$PATH"
 
 type fpm || {
   gem install --user-install fpm
@@ -49,3 +49,5 @@ fpm -s dir -t deb \
   --prefix / \
   -C "$DEST_DIR" \
   usr
+
+apt install -y ./nbfc-qt_*.deb
