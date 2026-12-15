@@ -10,13 +10,17 @@ all: nbfc-qt.py nbfc-qt-tray.py # nbfc-qt-config.py
 nbfc-qt.py: \
 	src/common/about.py \
 	src/common/nbfc_client.py \
+	src/common/qt_help.py \
 	src/common/version.py \
 	src/client/common.py \
+	src/client/errors.py \
 	src/client/subprocess_worker.py \
 	src/client/root_worker.py \
 	src/client/widgets/apply_button_widget.py \
 	src/client/widgets/service_control_widget.py \
 	src/client/widgets/basic_config_widget.py \
+	src/client/widgets/rate_configs_help_widget.py \
+	src/client/widgets/rate_configs_widget.py \
 	src/client/widgets/fan_control_widget.py \
 	src/client/widgets/fan_widget.py \
 	src/client/widgets/main_window.py \
@@ -30,8 +34,10 @@ nbfc-qt.py: \
 nbfc-qt-config.py: \
 	src/common/about.py \
 	src/common/nbfc_client.py \
+	src/common/qt_help.py \
 	src/config/defaults.py \
 	src/config/limits.py \
+	src/config/trace.py \
 	src/config/main.py \
 	src/config/widgets/my_table_widget.py \
 	src/config/widgets/basic_config_widget.py \
@@ -47,6 +53,7 @@ nbfc-qt-config.py: \
 
 nbfc-qt-tray.py: \
 	src/common/nbfc_client.py \
+	src/common/qt_help.py \
 	src/tray/main.py \
 	src/ico.py
 	python3 ./src/preprocessor.py --chdir src --define QT_VERSION=$(QT_VERSION) tray/main.py > nbfc-qt-tray.py

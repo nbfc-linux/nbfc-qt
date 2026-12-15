@@ -28,7 +28,7 @@ argp = argparse.ArgumentParser(
     epilog=QT_HELP_TEXT,
     formatter_class=argparse.RawDescriptionHelpFormatter)
 
-argp.add_argument('--version', action='version', version='%(prog)s 0.6.0')
+argp.add_argument('--version', action='version', version='%(prog)s 1.0.0')
 
 #ifeq QT_VERSION 0
 grp = argp.add_argument_group(title='Qt version')
@@ -227,7 +227,7 @@ class TrayApp:
         sys.exit(self.app.exec())
 
 if __name__ == "__main__":
-    # Make CTLR+C work
+    # Make Ctrl+C work
     signal.signal(signal.SIGINT, signal.SIG_DFL)
 
     TrayApp().run()

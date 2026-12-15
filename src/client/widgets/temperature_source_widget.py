@@ -93,7 +93,7 @@ class TemperatureSourceWidget(QWidget):
                 item = self.find_sensor_item(sensor)
                 new_item = QListWidgetItem(item.text())
                 new_item.setData(Qt.UserRole, item.data(Qt.UserRole))
-            except:
+            except Exception:
                 new_item = QListWidgetItem(sensor)
                 new_item.setData(Qt.UserRole, sensor)
 

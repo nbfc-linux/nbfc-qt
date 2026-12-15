@@ -29,7 +29,7 @@ argp = argparse.ArgumentParser(
     epilog=QT_HELP_TEXT,
     formatter_class=argparse.RawDescriptionHelpFormatter)
 
-argp.add_argument('--version', action='version', version='%(prog)s 0.4.3')
+argp.add_argument('--version', action='version', version='%(prog)s 1.0.0')
 
 argp.add_argument('--import',
     help='Import a existing configuration file',
@@ -125,7 +125,7 @@ def show_error_message(parent, title, message):
 #include config/widgets/register_write_configurations_widget.py
 #include config/widgets/main_window.py
 
-# Make CTLR+C work
+# Make Ctrl+C work
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 app = QApplication([sys.argv[0]] + qt_args)

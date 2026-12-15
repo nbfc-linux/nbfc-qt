@@ -29,7 +29,7 @@ argp = argparse.ArgumentParser(
     epilog=QT_HELP_TEXT,
     formatter_class=argparse.RawDescriptionHelpFormatter)
 
-argp.add_argument('--version', action='version', version='%(prog)s 0.6.0')
+argp.add_argument('--version', action='version', version='%(prog)s 1.0.0')
 
 # Hidden: internal mode used by the root worker (see root_worker.py)
 argp.add_argument('--root-worker', action='store_true', help=argparse.SUPPRESS)
@@ -191,7 +191,7 @@ def show_error_message(parent, title, message):
 #include client/widgets/update_widget.py
 #include client/widgets/main_window.py
 
-# Make CTLR+C work
+# Make Ctrl+C work
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 if opts.root_worker:

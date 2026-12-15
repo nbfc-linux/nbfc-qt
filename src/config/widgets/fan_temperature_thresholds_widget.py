@@ -202,7 +202,7 @@ class TemperatureThresholdsWidget(QWidget):
                             errors.append(trace.get_trace("Missing key"))
                         elif error is ValueError:
                             errors.append(trace.get_trace("Invalid value"))
-                        elif errors is TypeError:
+                        elif error is TypeError:
                             errors.append(trace.get_trace("Invalid type"))
 
         del cfg['TemperatureThresholds']

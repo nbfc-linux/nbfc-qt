@@ -134,13 +134,13 @@ class BasicConfigCoreWidget(QWidget):
 
         try:
             self.reset_config()
-        except:
+        except Exception:
             pass
 
         try:
             model = GLOBALS.nbfc_client.get_model_name()
             self.model_name_label.setText(f"<b>{model}</b>")
-        except:
+        except Exception:
             self.model_name_label.setText("<b>Could not get model name</b>")
 
     # =========================================================================
