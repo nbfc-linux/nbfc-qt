@@ -146,7 +146,15 @@ class FanWidget(QWidget):
 
 class FanControlWidget(QWidget):
     def __init__(self):
-        super().__init__(None, flags=Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        if QApplication.platformName() == 'xcb':
+            # X11: Popup -> override-redirect, the WM does not manage the
+            # window, so move() in show_at_cursor() positions it exactly
+            flags = Qt.WindowType.Popup
+        else:
+            # Wayland: no client-side positioning (xdg-shell has no position
+            # protocol), the compositor decides where the window appears
+            flags = Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
+        super().__init__(None, flags=flags)
         self.layout = QHBoxLayout(self)
         self.layout.setContentsMargins(5, 5, 5, 5)
         self.layout.setSpacing(10)
