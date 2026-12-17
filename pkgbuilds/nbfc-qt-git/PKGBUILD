@@ -2,14 +2,16 @@
 
 pkgname=nbfc-qt-git
 _pkgname=nbfc-qt
-pkgver=0.5.0
+pkgver=0
 pkgrel=1
-pkgdesc="GUI for NBFC-Linux (Qt-based)"
+pkgdesc="Graphical User Interface (GUI) for NBFC-Linux (Qt-based)"
 arch=('any')
 url="https://github.com/nbfc-linux/nbfc-qt"
 makedepends=('git')
 depends=('python-pyqt6' 'polkit')
-license=('GPL3')
+license=('GPL-3.0-or-later')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
 source=("${_pkgname}::git+${url}.git")
 sha256sums=('SKIP')
 

@@ -8,8 +8,8 @@ arch=('any')
 url="https://github.com/nbfc-linux/nbfc-qt"
 makedepends=('python3')
 depends=('nbfc-linux>=0.4.0' 'python-pyqt6' 'polkit')
-license=('GPL-3.0-only')
-source=("https://github.com/nbfc-linux/${pkgname}/archive/refs/tags/${pkgver}.tar.gz")
+license=('GPL-3.0-or-later')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/nbfc-linux/${pkgname}/archive/refs/tags/${pkgver}.tar.gz")
 sha256sums=('%SHA256%')
 
 build() {
