@@ -5,6 +5,6 @@ Exec=nbfc-qt-tray
 Icon=nbfc-qt
 Terminal=false
 Type=Application
-Categories=System;Hardware;Settings;
+Categories=System;Utility;
 StartupNotify=false
 NoDisplay=true
