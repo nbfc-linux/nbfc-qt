@@ -1,0 +1,64 @@
+.nh
+.TH "NBFC-QT" "1" "DECEMBER 2026" "Notebook FanControl"
+.SH NAME
+.PP
+nbfc-qt \- Qt-based GUI for NBFC-Linux
+.SH SYNOPSIS
+.PP
+.B nbfc-qt
+.RI [ OPTIONS ]
+.SH DESCRIPTION
+.PP
+nbfc-qt is a Qt-based graphical user interface for NBFC-Linux, the
+Notebook FanControl daemon.
+.PP
+Qt's own command line options (e.g. \fB-style\fR, \fB-platform\fR) are
+passed through to Qt.
+.SH OPTIONS
+.PP
+.B \-\-version
+.RS
+Show version information and exit.
+.RE
+.PP
+.BR \-h ", " \-\-help
+.RS
+Show this help message and exit.
+.RE
+.PP
+.B \-\-service
+.RS
+Start with service widget.
+.RE
+.PP
+.B \-\-fans
+.RS
+Start with fans widget.
+.RE
+.PP
+.B \-\-basic
+.RS
+Start with basic configuration widget.
+.RE
+.PP
+.B \-\-rated
+.RS
+Start with rated configurations widget.
+.RE
+.PP
+.B \-\-sensors
+.RS
+Start with sensors widget.
+.RE
+.PP
+.B \-\-update
+.RS
+Start with update widget.
+.RE
+.PP
+.BR \-\-qt5 ", " \-\-qt6
+.RS
+Use PyQt5 or PyQt6.
+Only available in the dual-Qt build; single-version builds use their
+compiled-in binding.
+.RE

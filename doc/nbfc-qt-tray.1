@@ -1,0 +1,34 @@
+.nh
+.TH "NBFC-QT-TRAY" "1" "DECEMBER 2026" "Notebook FanControl"
+.SH NAME
+.PP
+nbfc-qt-tray \- Qt-based tray app for NBFC-Linux
+.SH SYNOPSIS
+.PP
+.B nbfc-qt-tray
+.RI [ OPTIONS ]
+.SH DESCRIPTION
+.PP
+nbfc-qt-tray is a Qt-based system tray application for NBFC-Linux, the
+Notebook FanControl daemon.
+.PP
+Qt's own command line options (e.g. \fB-style\fR, \fB-platform\fR) are
+passed through to Qt.
+.SH OPTIONS
+.PP
+.B \-\-version
+.RS
+Show version information and exit.
+.RE
+.PP
+.BR \-h ", " \-\-help
+.RS
+Show this help message and exit.
+.RE
+.PP
+.BR \-\-qt5 ", " \-\-qt6
+.RS
+Use PyQt5 or PyQt6.
+Only available in the dual-Qt build; single-version builds use their
+compiled-in binding.
+.RE
