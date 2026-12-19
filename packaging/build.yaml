@@ -1,0 +1,14 @@
+project: nbfc-qt
+builds:
+  - os: debian
+    family: debian
+    image: docker.io/library/debian:trixie
+  - os: fedora
+    family: fedora
+    image: registry.fedoraproject.org/fedora:45
+  - os: opensuse
+    family: opensuse
+    image: registry.opensuse.org/opensuse/tumbleweed:latest
+  - os: arch-linux
+    family: arch-linux
+    image: docker.io/library/archlinux:latest
