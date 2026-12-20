@@ -2,6 +2,8 @@
 
 set -e
 
+cd "$(dirname "$0")"
+
 osr=/etc/os-release
 [ -r "$osr" ] || osr=/usr/lib/os-release
 [ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }

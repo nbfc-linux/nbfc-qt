@@ -2,6 +2,8 @@
 
 set -e
 
+cd "$(dirname "$0")"
+
 # No cd into the script dir: it lives under /root, which the build user
 # "nobody" cannot traverse, and git refuses to run with an inaccessible cwd.
 
@@ -48,3 +50,6 @@ mkdir -p "$OUT_DIR"
 cp "$PKG" "$OUT_DIR"/
 
 pacman -U --noconfirm "$OUT_DIR/$PKG"
+
+test -x /usr/bin/nbfc-qt
+test -x /usr/bin/nbfc-qt-tray

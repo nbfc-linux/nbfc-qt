@@ -7,7 +7,9 @@ pkgdesc="Graphical User Interface (GUI) for NBFC-Linux (Qt-based)"
 arch=('any')
 url="https://github.com/nbfc-linux/nbfc-qt"
 makedepends=('python3')
-depends=('nbfc-linux>=0.4.0' 'python-pyqt6' 'polkit')
+# fix: namcap E: Dependency hicolor-icon-theme detected and not included
+# fix: namcap E: Dependency python detected and not included
+depends=('nbfc-linux>=0.4.0' 'python' 'python-pyqt6' 'polkit' 'hicolor-icon-theme')
 license=('GPL-3.0-or-later')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/nbfc-linux/${pkgname}/archive/refs/tags/${pkgver}.tar.gz")
 sha256sums=('%SHA256%')

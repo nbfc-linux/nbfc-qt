@@ -1,6 +1,8 @@
 #!/bin/bash
 
 set -e
+
+cd "$(dirname "$0")"
 export DEBIAN_FRONTEND=noninteractive
 
 osr=/etc/os-release
@@ -56,6 +58,9 @@ find "$DEST_DIR" -path '*/share/man/*' -type f ! -name '*.gz' -exec gzip -9 -n -
 # dpkg-deb does not compute Installed-Size; fpm used int(bytes/1024).
 INSTALLED_SIZE=$(find "$DEST_DIR" -type f -not -path "$DEST_DIR/DEBIAN/*" -printf '%s\n' | awk '{s+=$1} END {printf "%d\n", s/1024}')
 
+# fix: lintian E: extended-description-is-empty -- the Description field below
+# now carries a proper extended description (indented continuation lines,
+# " ." paragraph break), which lintian requires per Debian Policy 3.4.
 cat > "$DEST_DIR/DEBIAN/control" <<'EOF'
 Package: nbfc-qt
 Version: @VERSION@
@@ -67,6 +72,11 @@ Section: python
 Priority: optional
 Homepage: https://github.com/nbfc-linux/nbfc-qt
 Description: GUI for NBFC-Linux (qt-based)
+ nbfc-qt is a simple Qt-based graphical user interface for nbfc-linux,
+ a utility that controls the fans of notebook computers.
+ .
+ The package also provides nbfc-qt-tray, a system tray application for
+ controlling fan speeds. Both programs support PyQt5 and PyQt6.
 EOF
 sed -i \
   -e "s|@VERSION@|$VERSION|g" \
