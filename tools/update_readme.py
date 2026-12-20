@@ -11,6 +11,9 @@ with open(sys.argv[1]) as fh:
     content = fh.read()
 
 response = requests.get(URL)
+if response.status_code == 404:
+    sys.exit("error: no GitHub release found for %s/%s yet; "
+             "the README generator needs at least one release." % (OWNER, REPO))
 response.raise_for_status()
 releases = response.json()
 
