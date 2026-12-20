@@ -1,6 +1,7 @@
 #!/bin/bash
 
 set -e
+export DEBIAN_FRONTEND=noninteractive
 
 osr=/etc/os-release
 [ -r "$osr" ] || osr=/usr/lib/os-release
@@ -22,8 +23,14 @@ apt install -y --no-install-recommends man-db \
   make \
   python3
 
-rm -rf "$SRC"
-git clone https://github.com/nbfc-linux/nbfc-qt "$SRC"
+# With an argument, build that source tree instead of cloning from GitHub.
+if [ $# -ge 1 ]; then
+  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
+  SRC="$1"
+else
+  rm -rf "$SRC"
+  git clone https://github.com/nbfc-linux/nbfc-qt "$SRC"
+fi
 
 VERSION=$("$SRC/get_version.sh")
 

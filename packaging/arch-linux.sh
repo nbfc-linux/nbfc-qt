@@ -21,10 +21,22 @@ pacman -S --noconfirm --needed \
   base-devel \
   python3
 
-rm -rf /tmp/nbfc-qt
-runuser -u nobody -- git clone https://github.com/nbfc-linux/nbfc-qt /tmp/nbfc-qt
+# With an argument, build that source tree instead of cloning from GitHub.
+if [ $# -ge 1 ]; then
+  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
+  SRC="$1"
+  # makepkg runs as nobody and fetches the PKGBUILD's git+ source itself, so
+  # hand it the local tree via git+file:// and let nobody own it. Note that
+  # git only sees the tree's committed HEAD, not uncommitted changes.
+  chown -R nobody "$SRC"
+  sed -i "s|git+\${url}\.git|git+file://$SRC|" "$SRC/pkgbuilds/nbfc-qt-git/PKGBUILD"
+else
+  rm -rf /tmp/nbfc-qt
+  runuser -u nobody -- git clone https://github.com/nbfc-linux/nbfc-qt /tmp/nbfc-qt
+  SRC=/tmp/nbfc-qt
+fi
 
-cd /tmp/nbfc-qt/pkgbuilds/nbfc-qt-git
+cd "$SRC/pkgbuilds/nbfc-qt-git"
 
 runuser -u nobody -- makepkg -d
 

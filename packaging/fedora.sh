@@ -21,8 +21,14 @@ dnf install -y --setopt=install_weak_deps=False man-db \
   python3 \
   rpm-build
 
-rm -rf "$SRC"
-git clone https://github.com/nbfc-linux/nbfc-qt "$SRC"
+# With an argument, build that source tree instead of cloning from GitHub.
+if [ $# -ge 1 ]; then
+  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
+  SRC="$1"
+else
+  rm -rf "$SRC"
+  git clone https://github.com/nbfc-linux/nbfc-qt "$SRC"
+fi
 
 VERSION=$("$SRC/get_version.sh")
 
@@ -52,11 +58,11 @@ AutoReqProv:    yes
 GUI for NBFC-Linux (qt-based)
 
 %install
-cd /tmp/nbfc-qt.src
+cd @SRC@
 make QT_VERSION=6
 make DESTDIR=%{buildroot} install
-install -Dm644 /tmp/nbfc-qt.src/doc/nbfc-qt.1 %{buildroot}%{_mandir}/man1/nbfc-qt.1
-install -Dm644 /tmp/nbfc-qt.src/doc/nbfc-qt-tray.1 %{buildroot}%{_mandir}/man1/nbfc-qt-tray.1
+install -Dm644 @SRC@/doc/nbfc-qt.1 %{buildroot}%{_mandir}/man1/nbfc-qt.1
+install -Dm644 @SRC@/doc/nbfc-qt-tray.1 %{buildroot}%{_mandir}/man1/nbfc-qt-tray.1
 find %{buildroot} -path '*/share/man/*' -type f ! -name '*.gz' -exec gzip -9 -f {} +
 # rpmlint env-script-interpreter: use the direct interpreter path instead of /usr/bin/env
 sed -i '1s|^#!/usr/bin/env python3$|#!/usr/bin/python3|' %{buildroot}/usr/bin/nbfc-qt %{buildroot}/usr/bin/nbfc-qt-tray
@@ -80,6 +86,7 @@ command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache %{_dat
 EOF
 sed -i \
   -e "s|@VERSION@|$VERSION|g" \
+  -e "s|@SRC@|$SRC|g" \
   "$SPEC"
 
 cat >> "$SPEC" <<EOF
