@@ -28,7 +28,7 @@ argp = argparse.ArgumentParser(
     epilog=QT_HELP_TEXT,
     formatter_class=argparse.RawDescriptionHelpFormatter)
 
-argp.add_argument('--version', action='version', version='%(prog)s 1.1.0')
+argp.add_argument('--version', action='version', version='%(prog)s 1.2.0')
 
 #ifeq QT_VERSION 0
 grp = argp.add_argument_group(title='Qt version')
