@@ -82,7 +82,10 @@ cd void-packages
 # package: the shared cache hostdir may hold packages of other projects.
 mkdir -p /root/void/packages
 rm -f /root/void/packages/*.xbps
-cp -a /var/cache/xbps/hostdir/binpkgs/nbfc-qt-*.xbps /root/void/packages/
+# Pin the glob to the current version: the shared cache hostdir accumulates
+# packages of every version ever built here, so an unpinned glob would copy
+# stale older versions alongside the new one.
+cp -a /var/cache/xbps/hostdir/binpkgs/nbfc-qt-${VERSION}_*.xbps /root/void/packages/
 
 # Prove the package is installable: xbps-install takes package names, not file
 # paths, so index the built package as a local repository and install from it.
