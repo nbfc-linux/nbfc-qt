@@ -16,6 +16,8 @@ Test on every distribution nbfc-linux ships packages for:
 - Fedora 44
 - Fedora 45
 - openSUSE Tumbleweed
+- Void Linux
+- Alpine Linux
 
 ## Fake daemon
 
