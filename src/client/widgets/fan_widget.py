@@ -4,10 +4,12 @@ class JumpSlider(QSlider):
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
             event_pos = event.position() if hasattr(event, 'position') else event.pos()
+            # Qt6: event.position() is a QPointF (float coords);
+            # sliderValueFromPosition() requires ints
             if self.orientation() == Qt.Horizontal:
-                pos = event_pos.x()
+                pos = int(event_pos.x())
             else:
-                pos = event_pos.y()
+                pos = int(event_pos.y())
 
             # Click on track -> jump to position
             val = QStyle.sliderValueFromPosition(
