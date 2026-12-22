@@ -56,7 +56,7 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/nbfc-linux/nbfc-qt"
 build_style=gnu-makefile
 hostmakedepends="make python3"
-depends="python3 python3-pyqt6 polkit hicolor-icon-theme"
+depends="python3 python3-pyqt6 python3-pyqt6-widgets polkit hicolor-icon-theme"
 # void.sh stages the source tree (local tree or git clone) in local-src/ of
 # the void-packages checkout; the template copies it into $wrksrc itself,
 # so there is no distfile to fetch.
