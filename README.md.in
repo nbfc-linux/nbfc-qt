@@ -12,30 +12,24 @@ All programs support both PyQt5 and PyQt6.
 Installation
 ------------
 
-- Arch Linux:
-  - Package is available via the Arch User Repository:
-    - `yay -S nbfc-qt`
-  - Or manually:
-    - [Download Latest Version %TAG%](%ARCHLINUX_URL%)
-    - Install package: `pacman -U ./%ARCHLINUX_PACKAGE%`
-- Void Linux:
-  - [Download Latest Version %TAG%](%VOID_URL%)
-  - Install package: `sudo xbps-rindex -a ./%VOID_PACKAGE% && sudo xbps-install -y -R . %VOID_PACKAGE%`
-- Alpine Linux:
-  - [Download Latest Version %TAG%](%ALPINE_URL%)
-  - Install package: `sudo apk add --allow-untrusted ./%ALPINE_PACKAGE%`
+| Operating System        | Download                       | Command                                                                            |
+|-------------------------|--------------------------------|------------------------------------------------------------------------------------
+| Arch Linux              | [%TAG%](%ARCHLINUX_URL%)       | `sudo pacman -U ./%ARCHLINUX_PACKAGE%`                                             |
+| Debian Trixie           | [%TAG%](%DEBIAN_TRIXIE_URL%)   | `sudo apt install ./%DEBIAN_TRIXIE_PACKAGE%`                                       |
+| Debian Bookworm         | [%TAG%](%DEBIAN_BOOKWORM_URL%) | `sudo apt install ./%DEBIAN_BOOKWORM_PACKAGE%`                                     |
+| Ubuntu Resolute         | [%TAG%](%UBUNTU_RESOLUTE_URL%) | `sudo apt install ./%UBUNTU_RESOLUTE_PACKAGE%`                                     |
+| Ubuntu Noble            | [%TAG%](%UBUNTU_NOBLE_URL%)    | `sudo apt install ./%UBUNTU_NOBLE_PACKAGE%`                                        |
+| Ubuntu Jammy            | [%TAG%](%UBUNTU_JAMMY_URL%)    | `sudo apt install ./%UBUNTU_JAMMY_PACKAGE%`                                        |
+| Linux Mint 22 (Wilma)   | [%TAG%](%LINUX_MINT_22_URL%)   | `sudo apt install ./%LINUX_MINT_22_PACKAGE%`                                       |
+| Linux Mint 21 (Vanessa) | [%TAG%](%LINUX_MINT_21_URL%)   | `sudo apt install ./%LINUX_MINT_21_PACKAGE%`                                       |
+| Fedora 45               | [%TAG%](%FEDORA_45_URL%)       | `sudo dnf install ./%FEDORA_45_PACKAGE%`                                           |
+| Fedora 44               | [%TAG%](%FEDORA_44_URL%)       | `sudo dnf install ./%FEDORA_44_PACKAGE%`                                           |
+| Fedora 43               | [%TAG%](%FEDORA_43_URL%)       | `sudo dnf install ./%FEDORA_43_PACKAGE%`                                           |
+| OpenSuse (Tumbleweed)   | [%TAG%](%OPENSUSE_URL%)        | `sudo zypper install ./%OPENSUSE_PACKAGE%`                                         |
+| Void Linux              | [%TAG%](%VOID_URL%)            | `sudo xbps-rindex -a ./%VOID_PACKAGE% && sudo xbps-install -y -R . %VOID_PACKAGE%` |
+| Alpine Linux            | [%TAG%](%ALPINE_URL%)          | `sudo apk add --allow-untrusted ./%ALPINE_PACKAGE%`                                |
 
-- Debian / Ubuntu:
-  - [Download Latest Version %TAG%](%DEBIAN_URL%)
-  - Install package: `apt install ./%DEBIAN_PACKAGE%`
-
-- Fedora:
-  - [Download Latest Version %TAG%](%FEDORA_URL%)
-  - Install package: `dnf install ./%FEDORA_PACKAGE%`
-
-- OpenSuse (Tumbleweed):
-  - [Download Latest Version %TAG%](%OPENSUSE_URL%)
-  - Install package: `zypper install ./%OPENSUSE_PACKAGE%`
+- Arch Linux: Package is available via the Arch User Repository: `yay -S nbfc-qt`
 
 - In general:
   - make && sudo make install
@@ -83,3 +77,5 @@ Screenshots
 ![Screenshot of NBFC-Qt-Config Fan Speed Overrides](http://nbfc-linux.github.io/img/nbfc-qt-config/nbfc-qt-config-fan-speed-overrides.png)
 
 ![Screenshot of NBFC-Qt-Config Register Write Configurations](http://nbfc-linux.github.io/img/nbfc-qt-config/nbfc-qt-config-register-write-configurations.png)
+
+

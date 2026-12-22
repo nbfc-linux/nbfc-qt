@@ -5,61 +5,47 @@ import requests
 
 OWNER = "nbfc-linux"
 REPO  = "nbfc-qt"
-URL   = f"https://api.github.com/repos/{OWNER}/{REPO}/releases/latest"
+
+def replace_package_data(content):
+    url = f"https://api.github.com/repos/{OWNER}/{REPO}/releases/latest"
+    response = requests.get(url)
+    response.raise_for_status()
+    releases = response.json()
+
+    mapping = {
+        'debian-trixie':    'DEBIAN_TRIXIE',
+        'debian-bookworm':  'DEBIAN_BOOKWORM',
+        'ubuntu-resolute':  'UBUNTU_RESOLUTE',
+        'ubuntu-noble':     'UBUNTU_NOBLE',
+        'ubuntu-jammy':     'UBUNTU_JAMMY',
+        'linux-mint-22':    'LINUX_MINT_22',
+        'linux-mint-21':    'LINUX_MINT_21',
+        'fedora-45':        'FEDORA_45',
+        'fedora-44':        'FEDORA_44',
+        'fedora-43':        'FEDORA_43',
+        'opensuse':         'OPENSUSE',
+        'arch-linux':       'ARCHLINUX',
+        'void':             'VOID',
+        'alpine':           'ALPINE',
+    }
+
+    TAG = releases['tag_name']
+    content = content.replace('%TAG%', TAG)
+
+    for release in releases['assets']:
+        name = release['name']
+        url  = release['browser_download_url']
+
+        for file_prefix, replacement_prefix in mapping.items():
+            if name.startswith(file_prefix):
+                content = content.replace(f'%{replacement_prefix}_PACKAGE%', name)
+                content = content.replace(f'%{replacement_prefix}_URL%', url)
+
+    return content
 
 with open(sys.argv[1]) as fh:
     content = fh.read()
 
-response = requests.get(URL)
-if response.status_code == 404:
-    sys.exit("error: no GitHub release found for %s/%s yet; "
-             "the README generator needs at least one release." % (OWNER, REPO))
-response.raise_for_status()
-releases = response.json()
-
-DEBIAN = None
-FEDORA = None
-ARCHLINUX = None
-VOID = None
-ALPINE = None
-OPENSUSE = None
-
-TAG = releases['tag_name']
-
-for release in releases['assets']:
-    name = release['name']
-    url  = release['browser_download_url']
-
-    if name.endswith('.deb'):
-        DEBIAN = (name, url)
-
-    elif name.startswith('fedora-'):
-        FEDORA = (name, url)
-
-    elif name.startswith('opensuse-'):
-        OPENSUSE = (name, url)
-
-    elif name.endswith('pkg.tar.zst'):
-        ARCHLINUX = (name, url)
-
-    elif name.startswith('void-'):
-        VOID = (name, url)
-
-    elif name.startswith('alpine-'):
-        ALPINE = (name, url)
-
-content = content.replace('%TAG%', TAG)
-content = content.replace('%ARCHLINUX_PACKAGE%', ARCHLINUX[0])
-content = content.replace('%ARCHLINUX_URL%',     ARCHLINUX[1])
-content = content.replace('%DEBIAN_PACKAGE%',    DEBIAN[0])
-content = content.replace('%DEBIAN_URL%',        DEBIAN[1])
-content = content.replace('%FEDORA_PACKAGE%',    FEDORA[0])
-content = content.replace('%FEDORA_URL%',        FEDORA[1])
-content = content.replace('%OPENSUSE_PACKAGE%',  OPENSUSE[0])
-content = content.replace('%OPENSUSE_URL%',      OPENSUSE[1])
-content = content.replace('%VOID_PACKAGE%',      VOID[0])
-content = content.replace('%VOID_URL%',          VOID[1])
-content = content.replace('%ALPINE_PACKAGE%',    ALPINE[0])
-content = content.replace('%ALPINE_URL%',        ALPINE[1])
+content = replace_package_data(content)
 
 print(content)
