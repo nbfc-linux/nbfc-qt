@@ -16,20 +16,26 @@ Installation
   - Package is available via the Arch User Repository:
     - `yay -S nbfc-qt`
   - Or manually:
-    - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.1.0/arch-linux-nbfc-qt-git-1.1.0-1-any.pkg.tar.zst)
-    - Install package: `pacman -U ./arch-linux-nbfc-qt-git-1.1.0-1-any.pkg.tar.zst`
+    - [Download Latest Version 1.2.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/arch-linux-nbfc-qt-git-1.2.0-1-any.pkg.tar.zst)
+    - Install package: `pacman -U ./arch-linux-nbfc-qt-git-1.2.0-1-any.pkg.tar.zst`
+- Void Linux:
+  - [Download Latest Version 1.2.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/void-nbfc-qt-1.2.0_1.x86_64.xbps)
+  - Install package: `sudo xbps-rindex -a ./void-nbfc-qt-1.2.0_1.x86_64.xbps && sudo xbps-install -y -R . void-nbfc-qt-1.2.0_1.x86_64.xbps`
+- Alpine Linux:
+  - [Download Latest Version 1.2.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/alpine-nbfc-qt-1.2.0-r0.apk)
+  - Install package: `sudo apk add --allow-untrusted ./alpine-nbfc-qt-1.2.0-r0.apk`
 
 - Debian / Ubuntu:
-  - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.1.0/debian-nbfc-qt_1.1.0_amd64.deb)
-  - Install package: `apt install ./debian-nbfc-qt_1.1.0_amd64.deb`
+  - [Download Latest Version 1.2.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/ubuntu-resolute-nbfc-qt_1.2.0_amd64.deb)
+  - Install package: `apt install ./ubuntu-resolute-nbfc-qt_1.2.0_amd64.deb`
 
 - Fedora:
-  - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.1.0/fedora-nbfc-qt-1.1.0-1.x86_64.rpm)
-  - Install package: `dnf install ./fedora-nbfc-qt-1.1.0-1.x86_64.rpm`
+  - [Download Latest Version 1.2.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/fedora-45-nbfc-qt-1.2.0-1.noarch.rpm)
+  - Install package: `dnf install ./fedora-45-nbfc-qt-1.2.0-1.noarch.rpm`
 
 - OpenSuse (Tumbleweed):
-  - [Download Latest Version 1.1.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.1.0/opensuse-nbfc-qt-1.1.0-1.x86_64.rpm)
-  - Install package: `zypper install ./opensuse-nbfc-qt-1.1.0-1.x86_64.rpm`
+  - [Download Latest Version 1.2.0](https://github.com/nbfc-linux/nbfc-qt/releases/download/1.2.0/opensuse-nbfc-qt-1.2.0-1.noarch.rpm)
+  - Install package: `zypper install ./opensuse-nbfc-qt-1.2.0-1.noarch.rpm`
 
 - In general:
   - make && sudo make install
