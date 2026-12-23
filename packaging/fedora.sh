@@ -1,21 +1,108 @@
-#!/bin/bash
+#!/bin/sh
 
 set -e
 
-cd "$(dirname "$0")"
+PROJECT=nbfc-qt
+FAMILY=fedora
+REPO=https://github.com/nbfc-linux/nbfc-qt
 
-osr=/etc/os-release
-[ -r "$osr" ] || osr=/usr/lib/os-release
-[ -r "$osr" ] || { echo "Unsupported OS"; exit 1; }
-. "$osr"
-case " ${ID:-} ${ID_LIKE:-} " in
-  *fedora*) ;;
-  *) echo "Not on fedora"; exit 1 ;;
-esac
+die() {
+  echo "$0: $1" >&2
+  exit 1
+}
 
-SRC=/tmp/nbfc-qt.src
-SPEC=/tmp/nbfc-qt.spec
-RPM_TOPDIR=/tmp/nbfc-qt.rpm
+usage() {
+  cat <<EOF
+Usage: $0 [OPTION]...
+
+Builds the $PROJECT package for the $FAMILY family.
+
+Options:
+  --source <DIR>       Build the source tree in <DIR> instead of cloning
+                       $REPO. The tree is copied into the build directory;
+                       the original is never modified.
+  --package-dir <DIR>  Copy the built package to <DIR>
+                       (default: current working directory).
+  --no-os-check        Build even when the OS is not of the $FAMILY family.
+  --install            Install the built package after building.
+  --test               Test the installed package (requires --install).
+  --help               Show this help and exit.
+EOF
+}
+
+SOURCE=
+PACKAGE_DIR=$(pwd)
+OS_CHECK=yes
+INSTALL=
+TEST=
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --source=*)
+      SOURCE=${1#--source=}
+      ;;
+    --source)
+      [ $# -ge 2 ] || die "--source needs a value"
+      SOURCE=$2
+      shift
+      ;;
+    --package-dir=*)
+      PACKAGE_DIR=${1#--package-dir=}
+      ;;
+    --package-dir)
+      [ $# -ge 2 ] || die "--package-dir needs a value"
+      PACKAGE_DIR=$2
+      shift
+      ;;
+    --no-os-check)
+      OS_CHECK=no
+      ;;
+    --install)
+      INSTALL=yes
+      ;;
+    --test)
+      TEST=yes
+      ;;
+    *)
+      die "unknown option: $1 (see --help)"
+      ;;
+  esac
+  shift
+done
+
+if [ -n "$TEST" ] && [ -z "$INSTALL" ]; then
+  die "--test requires --install"
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+  die "must run as root"
+fi
+
+if [ "$OS_CHECK" = yes ]; then
+  osr=/etc/os-release
+  [ -r "$osr" ] || osr=/usr/lib/os-release
+  [ -r "$osr" ] || die "cannot read os-release; use --no-os-check"
+  . "$osr"
+  case " ${ID:-} ${ID_LIKE:-} " in
+    *fedora*) ;;
+    *) die "not a fedora-family system; use --no-os-check" ;;
+  esac
+fi
+
+BUILD_DIR="${TMPDIR:-/tmp}/${PROJECT}.${FAMILY}.build"
+rm -rf "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
+
+SRC="$BUILD_DIR/src"
+
+
+
+SPEC="$BUILD_DIR/nbfc-qt.spec"
+RPM_TOPDIR="$BUILD_DIR/nbfc-qt.rpm"
 
 dnf install -y --setopt=install_weak_deps=False man-db \
   git \
@@ -23,13 +110,13 @@ dnf install -y --setopt=install_weak_deps=False man-db \
   python3 \
   rpm-build
 
-# With an argument, build that source tree instead of cloning from GitHub.
-if [ $# -ge 1 ]; then
-  [ -d "$1" ] || { echo "Not a directory: $1"; exit 1; }
-  SRC="$1"
+# Source tree: --source copies it into the build directory (the original is
+# never modified); without --source the project is cloned from GitHub.
+if [ -n "$SOURCE" ]; then
+  [ -d "$SOURCE" ] || die "not a directory: $SOURCE"
+  cp -a "$SOURCE" "$SRC"
 else
-  rm -rf "$SRC"
-  git clone https://github.com/nbfc-linux/nbfc-qt "$SRC"
+  git clone "$REPO" "$SRC"
 fi
 
 VERSION=$("$SRC/get_version.sh")
@@ -99,11 +186,14 @@ EOF
 
 rpmbuild -bb --define "_topdir $RPM_TOPDIR" "$SPEC"
 
-OUT_DIR="/root/$(basename "$0" .sh)/packages"
-mkdir -p "$OUT_DIR"
-cp "$RPM_TOPDIR"/RPMS/*/*.rpm "$OUT_DIR"/
+mkdir -p "$PACKAGE_DIR"
+rm -f "$PACKAGE_DIR"/nbfc-qt-*.rpm
+cp "$RPM_TOPDIR"/RPMS/noarch/nbfc-qt-$VERSION-1.noarch.rpm "$PACKAGE_DIR"/
 
-dnf install -y --setopt=tsflags= "$OUT_DIR"/nbfc-qt-*.rpm
-
-man -w nbfc-qt >/dev/null 2>&1 || { echo "nbfc-qt.1 man page not available after install"; exit 1; }
-man -w nbfc-qt-tray >/dev/null 2>&1 || { echo "nbfc-qt-tray.1 man page not available after install"; exit 1; }
+if [ -n "$INSTALL" ]; then
+  dnf install -y --setopt=tsflags= "$PACKAGE_DIR"/nbfc-qt-*.rpm
+fi
+if [ -n "$TEST" ]; then
+  man -w nbfc-qt >/dev/null 2>&1 || { echo "nbfc-qt.1 man page not available after install"; exit 1; }
+  man -w nbfc-qt-tray >/dev/null 2>&1 || { echo "nbfc-qt-tray.1 man page not available after install"; exit 1; }
+fi
