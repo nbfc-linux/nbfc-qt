@@ -19,12 +19,19 @@ Test on every distribution nbfc-linux ships packages for:
 - Void Linux
 - Alpine Linux
 
-## Fake daemon
+## Fake NBFC
 
-The fake daemon `fake_nbfc_server.py` lives in the
-[nbfc-lib](https://github.com/nbfc-linux/nbfc-lib) repository:
+If no "real" nbfc is installed (or the machine has no supported hardware),
+use the fake client/server stack from the
+[nbfc-lib](https://github.com/nbfc-linux/nbfc-lib) repository (`fake/`).
+Its Makefile installs it into PATH under the real names:
 
-    python3 fake_nbfc_server.py --fan=cpu --fan=gpu
+    git clone https://github.com/nbfc-linux/nbfc-lib.git
+    make -C nbfc-lib install-fake   # installs `nbfc` + `nbfc_service`; honors PREFIX/DESTDIR
+
+Afterwards `nbfc start`, `nbfc status` and `nbfc set ...` work without
+hardware or root, and this frontend finds them exactly like the real
+package. Usage and deliberate deviations: docstring of `fake/nbfc.py`.
 
 ## Fan control
 
