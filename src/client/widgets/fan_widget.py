@@ -110,14 +110,17 @@ class FanWidget(QWidget):
 
         auto_mode = self.auto_mode_checkbox.isChecked()
 
+        # Fire and forget (check=False): this handler runs on every slider
+        # drag event, so skipping the daemon's response is faster. Daemon-
+        # side errors then go unreported.
         if auto_mode:
-            GLOBALS.nbfc_client.set_fan_speed("auto", self.fan_index)
+            GLOBALS.nbfc_client.set_fan_speed("auto", self.fan_index, check=False)
             op = QGraphicsOpacityEffect()
             op.setOpacity(0.4)
             self.speed_slider.setGraphicsEffect(op)
             self.auto_mode_checkbox.setGraphicsEffect(None)
         else:
-            GLOBALS.nbfc_client.set_fan_speed(self.speed_slider.value(), self.fan_index)
+            GLOBALS.nbfc_client.set_fan_speed(self.speed_slider.value(), self.fan_index, check=False)
             self.speed_slider.setGraphicsEffect(None)
             op = QGraphicsOpacityEffect()
             op.setOpacity(0.4)

@@ -98,7 +98,7 @@ class NbfcClient:
 
         return result.stdout.rstrip()
 
-    def socket_communicate(self, data):
+    def socket_communicate(self, data, check=True):
         """
         Sends a JSON-encoded message to the NBFC service via a Unix socket
         and returns the response.
@@ -107,9 +107,15 @@ class NbfcClient:
             data (dict):
                 The data to send to the NBFC service.
 
+            check (bool):
+                Whether to read and parse the response from the service.
+                If False, the response is not read (fire and forget),
+                which is marginally faster.
+
         Returns:
             dict:
-                The response from the NBFC service.
+                The response from the NBFC service, or None if `check`
+                is False.
 
         Raises:
             NbfcClientError:
@@ -135,6 +141,10 @@ class NbfcClient:
 
             message = "%s\nEND" % json.dumps(data)
             sock.sendall(message.encode("utf-8"))
+
+            if not check:
+                # Fire and forget: don't read/validate the response.
+                return None
 
             response = b""
             while True:
@@ -380,7 +390,7 @@ class NbfcClient:
 
         return response
 
-    def set_fan_speed(self, speed, fan=None):
+    def set_fan_speed(self, speed, fan=None, check=True):
         """
         Sets the fan speed.
 
@@ -393,9 +403,17 @@ class NbfcClient:
                 The fan index to set the speed for. If not given, set the
                 speed for all available fans.
 
+            check (bool):
+                Whether to read and validate the response from the
+                service. If False, the response is not read
+                (fire and forget), which is marginally faster, but
+                daemon-side errors (e.g. unknown fan or invalid speed)
+                then go unreported.
+
         Raises:
             NbfcClientError:
                 If there is an error in the response from the service.
+                (Only raised if `check` is True.)
         """
 
         request = {"Command": "set-fan-speed", "Speed": speed}
@@ -403,9 +421,9 @@ class NbfcClient:
         if fan is not None:
             request["Fan"] = fan
 
-        response = self.socket_communicate(request)
+        response = self.socket_communicate(request, check=check)
 
-        if "Error" in response:
+        if check and "Error" in response:
             raise NbfcClientError(response["Error"])
 
     # =========================================================================

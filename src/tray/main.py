@@ -131,7 +131,10 @@ class FanWidget(QWidget):
     def _on_slider_change(self, val):
         speed = val / 10.0
         try:
-            NBFC_CLIENT.set_fan_speed(speed, self.index)
+            # Fire and forget (check=False): this handler runs on every slider
+            # drag event, so skipping the daemon's response is faster. Daemon-
+            # side errors then go unreported.
+            NBFC_CLIENT.set_fan_speed(speed, self.index, check=False)
         except Exception as e:
             print('Error:', e, file=sys.stderr)
 
@@ -139,7 +142,8 @@ class FanWidget(QWidget):
         auto = self.checkbox.isChecked()
         self.slider.setEnabled(not auto)
         try:
-            NBFC_CLIENT.set_fan_speed("auto" if auto else self.slider.value() / 10.0, self.index)
+            # Fire and forget (check=False), like the slider handler above.
+            NBFC_CLIENT.set_fan_speed("auto" if auto else self.slider.value() / 10.0, self.index, check=False)
         except Exception as e:
             print('Error:', e, file=sys.stderr)
 
