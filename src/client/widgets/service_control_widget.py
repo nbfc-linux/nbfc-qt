@@ -67,6 +67,8 @@ class ServiceControlWidget(QWidget):
         # Init
         # =====================================================================
 
+        self.workers = []
+
         GLOBALS.restart_service.connect(self.service_restart)
 
     # =========================================================================
@@ -104,12 +106,15 @@ class ServiceControlWidget(QWidget):
         # We need to attach the worker thread to the class instance
         # because it would get destroyed otherwise
         if GLOBALS.is_root:
-            self.worker = SubprocessWorker(args)
+            worker = SubprocessWorker(args)
         else:
-            self.worker = RootWorkerCommand(args)
-        self.worker.output_line.connect(self.handle_output)
-        self.worker.error_line.connect(self.handle_output)
-        self.worker.start()
+            worker = RootWorkerCommand(args)
+
+        self.workers.append(worker)
+
+        worker.output_line.connect(self.handle_output)
+        worker.error_line.connect(self.handle_output)
+        worker.start()
 
     def handle_output(self, line):
         self.log.appendPlainText(line.rstrip())
@@ -131,7 +136,7 @@ class ServiceControlWidget(QWidget):
         self.call_with_log(args)
 
     def service_stop(self):
-        GLOBALS.nbfc_client.stop()
+        self.call_with_log(['nbfc', 'stop'])
 
     # =========================================================================
     # Signal functions

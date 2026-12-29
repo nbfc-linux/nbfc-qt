@@ -178,13 +178,19 @@ class RateConfigDetailsWindow(QWidget):
     # =========================================================================
 
     def save_button_clicked(self):
-        selected_config = self.files_combobox.currentText()
-        GLOBALS.set_model_config(selected_config)
+        try:
+            selected_config = self.files_combobox.currentText()
+            GLOBALS.set_model_config(selected_config)
+        except Exception as e:
+            show_error_message(self, "Error", str(e))
 
     def apply_button_clicked(self):
-        selected_config = self.files_combobox.currentText()
-        read_only = self.apply_buttons_widget.read_only_checkbox.isChecked()
-        GLOBALS.set_model_config_and_restart(selected_config, read_only)
+        try:
+            selected_config = self.files_combobox.currentText()
+            read_only = self.apply_buttons_widget.read_only_checkbox.isChecked()
+            GLOBALS.set_model_config_and_restart(selected_config, read_only)
+        except Exception as e:
+            show_error_message(self, "Error", str(e))
 
 class RateConfigsWidget(QWidget):
     def __init__(self):

@@ -3,6 +3,7 @@ import subprocess
 
 class ImageLoaderWorker(QObject):
     finished = pyqtSignal(bytes)
+    error = pyqtSignal()
 
     def __init__(self, url):
         super().__init__()
@@ -12,12 +13,12 @@ class ImageLoaderWorker(QObject):
         try:
             import requests
 
-            response = requests.get(self.url)
+            response = requests.get(self.url, timeout=10)
             response.raise_for_status()
 
             self.finished.emit(response.content)
         except Exception:
-            pass
+            self.error.emit()
 
 
 class SponsorWidget(QLabel):
@@ -43,6 +44,7 @@ class SponsorWidget(QLabel):
             self.thread.started.connect(self.worker.run)
             self.worker.finished.connect(self.on_image_loaded)
             self.worker.finished.connect(self.thread.quit)
+            self.worker.error.connect(self.thread.quit)
             self.thread.start()
         except Exception:
             pass

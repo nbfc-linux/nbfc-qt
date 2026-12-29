@@ -70,7 +70,7 @@ README.md: .force
 pkgbuilds/nbfc-qt/PKGBUILD: .force
 	./tools/update_pkgbuild.py pkgbuilds/nbfc-qt/PKGBUILD.in > pkgbuilds/nbfc-qt/PKGBUILD
 
-install:
+install: all
 	install -Dm 755 nbfc-qt.py $(DESTDIR)$(bindir)/nbfc-qt
 	install -Dm 755 nbfc-qt-tray.py $(DESTDIR)$(bindir)/nbfc-qt-tray
 	#install -Dm 755 nbfc-qt-config.py $(DESTDIR)$(bindir)/nbfc-qt-config

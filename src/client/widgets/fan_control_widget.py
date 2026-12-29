@@ -35,6 +35,11 @@ class FanControlWidget(QStackedWidget):
         fans_container = QVBoxLayout()
         fans_widget.setLayout(fans_container)
 
+        # Read-only service: show the notice; the controls stay active.
+        self.read_only_label = QLabel("Service is read-only")
+        self.read_only_label.setVisible(False)
+        fans_container.addWidget(self.read_only_label)
+
         self.fans_layout = QVBoxLayout()
         fans_container.addLayout(self.fans_layout)
         fans_container.addStretch()
@@ -59,9 +64,17 @@ class FanControlWidget(QStackedWidget):
             status = GLOBALS.nbfc_client.get_status()
             self.setCurrentWidget(self.scroll_area)
         except Exception as e:
-            self.error_label.setText(str(e))
+            # Unreachable daemon: show the tray spec's fixed notice instead
+            # of the raw client error.
+            if 'Is the service running' in str(e):
+                self.error_label.setText('NBFC-Linux not running')
+            else:
+                self.error_label.setText(str(e))
             self.setCurrentWidget(self.error_widget)
             return
+
+        # Read-only service: show the notice; the controls stay active.
+        self.read_only_label.setVisible(bool(status.get('ReadOnly', False)))
 
         while self.fans_layout.count() < len(status['Fans']):
             widget = FanWidget()

@@ -100,6 +100,18 @@ class TemperatureSourcesWidget(QStackedWidget):
             config = GLOBALS.nbfc_client.get_service_config()
             fan_temperature_sources = config.get("FanTemperatureSources", [])
             model_config = GLOBALS.nbfc_client.get_model_configuration()
+            if (
+                not isinstance(model_config, dict)
+                or not isinstance(model_config.get("FanConfigurations"), list)
+                or not all(
+                    isinstance(fan_config, dict)
+                    for fan_config in model_config["FanConfigurations"]
+                )
+            ):
+                raise NbfcClientError(
+                    'The model configuration is invalid: "FanConfigurations" '
+                    'must be a list of fan configurations.'
+                )
             # Get available temperature sensors
             available_sensors = GLOBALS.nbfc_client.get_available_sensors()
         except Exception as e:

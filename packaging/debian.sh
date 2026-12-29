@@ -148,11 +148,14 @@ INSTALLED_SIZE=$(find "$DEST_DIR" -type f -not -path "$DEST_DIR/DEBIAN/*" -print
 # fix: lintian E: extended-description-is-empty -- the Description field below
 # now carries a proper extended description (indented continuation lines,
 # " ." paragraph break), which lintian requires per Debian Policy 3.4.
+# pkexec is a separate package since the polkit split (Debian bookworm+,
+# Ubuntu jammy+); polkitd alone does not pull it in, but root_worker.py
+# invokes `pkexec` for privileged operations. See round-2 test findings.
 cat > "$DEST_DIR/DEBIAN/control" <<'EOF'
 Package: nbfc-qt
 Version: @VERSION@
 Architecture: all
-Depends: python3, python3-pyqt6 | python3-pyqt5, polkitd
+Depends: python3, python3-pyqt6 | python3-pyqt5, polkitd, pkexec
 Maintainer: Benjamin Abendroth <braph93@gmx.de>
 Installed-Size: @INSTALLED_SIZE@
 Section: python

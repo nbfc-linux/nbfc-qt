@@ -131,10 +131,10 @@ class TemperatureSourceWidget(QWidget):
 
             data = text
         elif data == '<command>':
-            text = '$ %s' % self.custom_sensor.text()
-            if not text.strip():
+            if not self.custom_sensor.text().strip():
                 return
 
+            text = '$ %s' % self.custom_sensor.text()
             data = text
 
         new_item = QListWidgetItem(text)

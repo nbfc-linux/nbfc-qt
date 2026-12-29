@@ -23,7 +23,8 @@ class JumpSlider(QSlider):
 
         super().mousePressEvent(event)
         # Always emit on press so update_fan_speed disables auto mode
-        self.valueChanged.emit(self.value())
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.valueChanged.emit(self.value())
 
 
 class FanWidget(QWidget):
@@ -97,16 +98,20 @@ class FanWidget(QWidget):
         # =====================================================================
 
         self.speed_slider = JumpSlider(Qt.Horizontal)
-        self.speed_slider.setMinimum(0)
-        self.speed_slider.setMaximum(100)
+        self.speed_slider.setRange(0, 100)
+        self.speed_slider.setSingleStep(1)
         self.speed_slider.setTickInterval(1)
         self.speed_slider.valueChanged.connect(self.update_fan_speed)
         layout.addWidget(self.speed_slider)
 
     def update_fan_speed(self, *_):
         # Disable auto mode when user moves the slider
-        if self.sender() == self.speed_slider:
+        # The checkbox signal is blocked for the programmatic toggle so the
+        # drag is the only request (volume-control logic, tray spec).
+        if self.sender() == self.speed_slider and self.auto_mode_checkbox.isChecked():
+            self.auto_mode_checkbox.blockSignals(True)
             self.auto_mode_checkbox.setChecked(False)
+            self.auto_mode_checkbox.blockSignals(False)
 
         auto_mode = self.auto_mode_checkbox.isChecked()
 
@@ -114,13 +119,19 @@ class FanWidget(QWidget):
         # drag event, so skipping the daemon's response is faster. Daemon-
         # side errors then go unreported.
         if auto_mode:
-            GLOBALS.nbfc_client.set_fan_speed("auto", self.fan_index, check=False)
+            try:
+                GLOBALS.nbfc_client.set_fan_speed("auto", self.fan_index, check=False)
+            except Exception as e:
+                print('Error:', e, file=sys.stderr)
             op = QGraphicsOpacityEffect()
             op.setOpacity(0.4)
             self.speed_slider.setGraphicsEffect(op)
             self.auto_mode_checkbox.setGraphicsEffect(None)
         else:
-            GLOBALS.nbfc_client.set_fan_speed(self.speed_slider.value(), self.fan_index, check=False)
+            try:
+                GLOBALS.nbfc_client.set_fan_speed(self.speed_slider.value(), self.fan_index, check=False)
+            except Exception as e:
+                print('Error:', e, file=sys.stderr)
             self.speed_slider.setGraphicsEffect(None)
             op = QGraphicsOpacityEffect()
             op.setOpacity(0.4)
@@ -128,15 +139,21 @@ class FanWidget(QWidget):
 
     def update(self, fan_index, fan_data):
         self.fan_index = fan_index
-        self.name_label.setText(fan_data['Name'])
+        # Tray spec row label: fan index + name, capped at 20 characters.
+        self.name_label.setText(('#%d %s' % (fan_index, fan_data['Name']))[:20])
         self.temperature_label.setText(f'{fan_data["Temperature"]:.2f}')
         self.auto_mode_label.setText(str(fan_data['AutoMode']))
         self.critical_label.setText(str(fan_data['Critical']))
         self.current_speed_label.setText(f'{fan_data["CurrentSpeed"]:.2f}')
         self.target_speed_label.setText(f'{fan_data["TargetSpeed"]:.2f}')
         self.speed_steps_label.setText(str(fan_data['SpeedSteps']))
+        # Block signals so the refresh doesn't trigger update_fan_speed
+        self.auto_mode_checkbox.blockSignals(True)
         self.auto_mode_checkbox.setChecked(fan_data['AutoMode'])
+        self.auto_mode_checkbox.blockSignals(False)
         # Block signals so setValue doesn't trigger valueChanged -> update_fan_speed
         self.speed_slider.blockSignals(True)
-        self.speed_slider.setValue(int(fan_data['RequestedSpeed']))
+        # Daemon status may deliver fractional speeds; round and clamp to
+        # the integer 0..100 slider range before setting the value.
+        self.speed_slider.setValue(max(0, min(100, round(float(fan_data['RequestedSpeed'])))))
         self.speed_slider.blockSignals(False)

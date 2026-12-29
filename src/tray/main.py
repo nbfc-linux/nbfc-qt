@@ -15,6 +15,7 @@ def make_qt5_compatible():
     setattr(Qt,              'Vertical',    Qt.Orientation.Vertical)
     setattr(Qt,              'Checked',     Qt.CheckState.Checked)
     setattr(QSystemTrayIcon, 'Trigger',     QSystemTrayIcon.ActivationReason.Trigger)
+    setattr(QSystemTrayIcon, 'Context',     QSystemTrayIcon.ActivationReason.Context)
 
 # =============================================================================
 # NBFC-Qt-Tray Command Line Options
@@ -28,7 +29,7 @@ argp = argparse.ArgumentParser(
     epilog=QT_HELP_TEXT,
     formatter_class=argparse.RawDescriptionHelpFormatter)
 
-argp.add_argument('--version', action='version', version='%(prog)s 1.2.0')
+argp.add_argument('--version', action='version', version='%(prog)s 1.3.0')
 
 #ifeq QT_VERSION 0
 grp = argp.add_argument_group(title='Qt version')
@@ -53,7 +54,7 @@ if opts.qt_version is None:
     try:
         from PyQt6.QtWidgets import *
         from PyQt6.QtCore import Qt, QPoint
-        from PyQt6.QtGui import QAction, QIcon, QCursor, QPixmap
+        from PyQt6.QtGui import QIcon, QCursor, QPixmap
         make_qt5_compatible()
     except ImportError:
         try:
@@ -72,7 +73,7 @@ elif opts.qt_version == 5:
 elif opts.qt_version == 6:
     from PyQt6.QtWidgets import *
     from PyQt6.QtCore import Qt, QPoint
-    from PyQt6.QtGui import QAction, QIcon, QCursor, QPixmap
+    from PyQt6.QtGui import QIcon, QCursor, QPixmap
     make_qt5_compatible()
 #endif
 
@@ -85,7 +86,7 @@ from PyQt5.QtGui import QIcon, QCursor, QPixmap
 #ifeq QT_VERSION 6
 from PyQt6.QtWidgets import *
 from PyQt6.QtCore import Qt, QPoint
-from PyQt6.QtGui import QAction, QIcon, QCursor, QPixmap
+from PyQt6.QtGui import QIcon, QCursor, QPixmap
 make_qt5_compatible()
 #endif
 
@@ -109,16 +110,21 @@ class FanWidget(QWidget):
         layout.setSpacing(4)
 
         # Name label
-        lbl = QLabel(fan_info["Name"])
+        lbl = QLabel(('#%d %s' % (index, fan_info["Name"]))[:20])
         lbl.setAlignment(Qt.AlignCenter)
         layout.addWidget(lbl)
 
-        # Vertical slider (0–100.0 mapped to 0–1000)
+        # Current speed and temperature
+        info = QLabel(f'{fan_info["CurrentSpeed"]:.0f}%  {fan_info["Temperature"]:.0f}°C')
+        info.setAlignment(Qt.AlignCenter)
+        layout.addWidget(info)
+
+        # Vertical slider (0-100)
         self.slider = QSlider(Qt.Vertical)
-        self.slider.setRange(0, 1000)
+        self.slider.setRange(0, 100)
+        self.slider.setSingleStep(1)
         initial = fan_info["RequestedSpeed"]
-        self.slider.setValue(int(initial * 10))
-        self.slider.setEnabled(not fan_info["AutoMode"])
+        self.slider.setValue(max(0, min(100, round(initial))))
         self.slider.valueChanged.connect(self._on_slider_change)
         layout.addWidget(self.slider, stretch=1)
 
@@ -129,21 +135,27 @@ class FanWidget(QWidget):
         layout.addWidget(self.checkbox)
 
     def _on_slider_change(self, val):
-        speed = val / 10.0
+        # Volume-control logic (tray spec): dragging the slider while auto is
+        # on turns auto off and sends the value manually. The checkbox signal
+        # is blocked for the programmatic toggle so the drag is the only
+        # request.
+        if self.checkbox.isChecked():
+            self.checkbox.blockSignals(True)
+            self.checkbox.setChecked(False)
+            self.checkbox.blockSignals(False)
         try:
             # Fire and forget (check=False): this handler runs on every slider
             # drag event, so skipping the daemon's response is faster. Daemon-
             # side errors then go unreported.
-            NBFC_CLIENT.set_fan_speed(speed, self.index, check=False)
+            NBFC_CLIENT.set_fan_speed(val, self.index, check=False)
         except Exception as e:
             print('Error:', e, file=sys.stderr)
 
     def _on_auto_toggle(self, state):
         auto = self.checkbox.isChecked()
-        self.slider.setEnabled(not auto)
         try:
             # Fire and forget (check=False), like the slider handler above.
-            NBFC_CLIENT.set_fan_speed("auto" if auto else self.slider.value() / 10.0, self.index, check=False)
+            NBFC_CLIENT.set_fan_speed("auto" if auto else self.slider.value(), self.index, check=False)
         except Exception as e:
             print('Error:', e, file=sys.stderr)
 
@@ -159,9 +171,16 @@ class FanControlWidget(QWidget):
             # protocol), the compositor decides where the window appears
             flags = Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
         super().__init__(None, flags=flags)
-        self.layout = QHBoxLayout(self)
-        self.layout.setContentsMargins(5, 5, 5, 5)
+        outer_layout = QVBoxLayout(self)
+        outer_layout.setContentsMargins(5, 5, 5, 5)
+        outer_layout.setSpacing(4)
+        self.notice_label = QLabel('')
+        self.notice_label.setAlignment(Qt.AlignCenter)
+        self.notice_label.setVisible(False)
+        outer_layout.addWidget(self.notice_label)
+        self.layout = QHBoxLayout()
         self.layout.setSpacing(10)
+        outer_layout.addLayout(self.layout)
         self.fan_widgets = []
 
     def focusOutEvent(self, event):
@@ -171,15 +190,27 @@ class FanControlWidget(QWidget):
         # Attempt to retrieve status
         try:
             status = NBFC_CLIENT.get_status()
-        except Exception as e:
-            QMessageBox.warning(None, "Failed to get fan status", str(e))
-            return False
+        except Exception:
+            status = None
 
         # Clear old widgets
         for widget in self.fan_widgets:
             self.layout.removeWidget(widget)
             widget.deleteLater()
         self.fan_widgets.clear()
+
+        if status is None:
+            # Daemon not running (tray spec): the popup shows a fixed notice;
+            # the tray icon stays normal.
+            self.notice_label.setText('NBFC-Linux not running')
+            self.notice_label.setVisible(True)
+            self.adjustSize()
+            return
+
+        # Read-only service (tray spec): show the notice; the controls stay
+        # active as usual.
+        self.notice_label.setText('Service is read-only')
+        self.notice_label.setVisible(bool(status.get('ReadOnly', False)))
 
         # Create new FanWidgets
         for idx, fan_info in enumerate(status.get("Fans", [])):
@@ -188,13 +219,12 @@ class FanControlWidget(QWidget):
             self.fan_widgets.append(widget)
 
         self.adjustSize()
-        return True
 
     def show_at_cursor(self):
-        if not self.load():
-            return  # do not show popup, but application keeps running
+        self.load()
         cursor = QCursor.pos()
-        screen = QApplication.primaryScreen().availableGeometry()
+        screen = QApplication.screenAt(cursor) or QApplication.primaryScreen()
+        screen = screen.availableGeometry()
         w, h = self.width(), self.height()
         x = cursor.x() - w // 2
         y = cursor.y() - h - 10
@@ -215,21 +245,14 @@ class TrayApp:
 
         # Tray icon
         self.tray = QSystemTrayIcon(get_icon(), self.app)
-        self.tray.setToolTip("Fan Controller")
 
-        # Right-click menu
-        menu = QMenu()
-        quit_action = QAction("Quit", menu)
-        quit_action.triggered.connect(self.app.quit)
-        menu.addAction(quit_action)
-        self.tray.setContextMenu(menu)
-
-        # Left-click toggles popup
+        # Left-click toggles popup; right-click shows the same popup (tray
+        # spec: no context menu, no quit entry)
         self.tray.activated.connect(self.on_tray_activated)
         self.tray.show()
 
     def on_tray_activated(self, reason):
-        if reason == QSystemTrayIcon.Trigger:  # left click
+        if reason in (QSystemTrayIcon.Trigger, QSystemTrayIcon.Context):  # left / right click
             if self.ctrl.isVisible():
                 self.ctrl.hide()
             else:
